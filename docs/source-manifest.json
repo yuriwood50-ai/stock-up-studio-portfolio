@@ -1,0 +1,74 @@
+{
+  "version": "1.6",
+  "inspected_on": "2026-12-01",
+  "files": [
+    {
+      "file": "main.py",
+      "upstream_sha256": "a779fb0922a7377609b6d3083218459f1b981b05bd88040e92f0aab4c9f22a13",
+      "public_sha256": "f51eff2ba7eb914d18d1ce53f5ebe572c081501b64f8e6123dffd07303ceec28",
+      "change": "execution guard added"
+    },
+    {
+      "file": "studio_engine.py",
+      "upstream_sha256": "5e63a1e7517d892b63f708aebe59581c5a0d85869c76ed6020b5547d41d83aae",
+      "public_sha256": "9d108c50cf94e0c629cfcd17973c853978e0f31220596a4ce2ea6acee8bfd488",
+      "change": "execution guard added"
+    },
+    {
+      "file": "dashboard.py",
+      "upstream_sha256": "2222bc868e520e00d2a74bd9e04fdfa543ba10582827e48b96af402d0bce1ab9",
+      "public_sha256": "be5fd6a5242392452553e86285c699c7d85e6e93639bb9d6c2a9b821156c12b1",
+      "change": "execution guard added"
+    },
+    {
+      "file": "state_manager.py",
+      "upstream_sha256": "66cd545e2fb677433fc9a3d81dd8c801091f356a29ba27bda3ddfaf370ac182e",
+      "public_sha256": "53b1929e85e502266e2323e09741bf2a93e7a333a08863c02f77c6f8dd50cea4",
+      "change": "close SQLite connections after transaction context"
+    },
+    {
+      "file": "upload_engine.py",
+      "upstream_sha256": "e936d20f602913088e6465a115ff855516145432e946e8b10ca6350b62df9593",
+      "public_sha256": "463f7c91de5a1e5b436a84b8d0c54d77e4018e73868ac33a38ae7da32ebf43b0",
+      "change": "UTF-8 normalization only"
+    },
+    {
+      "file": "submit_engine.py",
+      "upstream_sha256": "e1fb2f534ea05e55817ea75f5f9c24fb58b7c51b12fa9c3d82d180412a4ed112",
+      "public_sha256": "58553732bf154b5e06f6fe749906e22a997d64f7df905bc6adcd930262fe08e1",
+      "change": "UTF-8 normalization only"
+    },
+    {
+      "file": "safety_153.py",
+      "upstream_sha256": "867b85932965f74c9c30cc1375765f04640b6b75e77a73081e0a07695be7a4f1",
+      "public_sha256": "9b267af88ec8b872fd8287f135136770d6ea56f471049aee2a417d2249e5c5ba",
+      "change": "UTF-8 normalization only"
+    },
+    {
+      "file": "safety_16.py",
+      "upstream_sha256": "d4186d81509540e09f14d57f8e4df888f1f537c94647adeb5fa5de172a32fbf0",
+      "public_sha256": "540cfec6f196a25a02b3de92d2abb53b43f338ac5ec6705828ad2d1e8f507900",
+      "change": "UTF-8 normalization only"
+    },
+    {
+      "file": "alerts.py",
+      "upstream_sha256": "a48c4f082faffdc1d6ebfb633b0b1b50b23afab14368679d5d16ef7c5d223447",
+      "public_sha256": "a48c4f082faffdc1d6ebfb633b0b1b50b23afab14368679d5d16ef7c5d223447",
+      "change": "UTF-8 normalization only"
+    }
+  ],
+  "replaced": [
+    "account_manager.py: credential/profile adapter replaced by rejecting stub"
+  ],
+  "excluded": [
+    "configuration",
+    "credentials",
+    "browser profiles",
+    "database and WAL",
+    "logs",
+    "error images",
+    "backups",
+    "one-time update scripts",
+    "unpublished artwork"
+  ]
+}

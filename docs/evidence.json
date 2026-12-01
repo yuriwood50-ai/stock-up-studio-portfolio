@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "kind": "anonymized local-record summary",
+  "source_version": "1.6 (engine and runtime log corroboration)",
+  "record_date": "2026-11-30",
+  "inspected_on": "2026-12-01",
+  "submission_status": "SUBMITTED",
+  "approval_at_record_time": "PENDING",
+  "expected_count": 3,
+  "verified_count": 3,
+  "checks": {
+    "files_equal_verified_files": true,
+    "asset_rows_match_files": true,
+    "all_assets_submitted": true
+  },
+  "assets": [
+    {
+      "asset": "ASSET-001",
+      "status": "SUBMITTED",
+      "present_in_verified_files": true
+    },
+    {
+      "asset": "ASSET-002",
+      "status": "SUBMITTED",
+      "present_in_verified_files": true
+    },
+    {
+      "asset": "ASSET-003",
+      "status": "SUBMITTED",
+      "present_in_verified_files": true
+    }
+  ],
+  "limitations": [
+    "Local JSON receipt checked; no new live platform verification",
+    "Submission is not approval",
+    "Identifiers and original hashes removed; no independent public attestation"
+  ]
+}

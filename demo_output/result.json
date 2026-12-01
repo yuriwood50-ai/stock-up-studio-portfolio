@@ -1,0 +1,44 @@
+{
+  "mode": "OFFLINE SIMULATION",
+  "version": "1.6 reference",
+  "submitted": 3,
+  "approval": "PENDING (simulated)",
+  "assets": [
+    {
+      "asset": "ASSET-001",
+      "status": "SUBMITTED",
+      "history": [
+        "READY",
+        "UPLOADING",
+        "UPLOADED",
+        "AI_CHECKED",
+        "SUBMITTING",
+        "SUBMITTED"
+      ]
+    },
+    {
+      "asset": "ASSET-002",
+      "status": "SUBMITTED",
+      "history": [
+        "READY",
+        "UPLOADING",
+        "UPLOADED",
+        "AI_CHECKED",
+        "SUBMITTING",
+        "SUBMITTED"
+      ]
+    },
+    {
+      "asset": "ASSET-003",
+      "status": "SUBMITTED",
+      "history": [
+        "READY",
+        "UPLOADING",
+        "UPLOADED",
+        "AI_CHECKED",
+        "SUBMITTING",
+        "SUBMITTED"
+      ]
+    }
+  ]
+}

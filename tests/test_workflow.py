@@ -1,0 +1,70 @@
+import ast
+import tempfile
+import unittest
+from pathlib import Path
+
+import demo
+from reference_engine import state_manager as state
+
+
+class WorkflowTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.root = Path(self.temp.name)
+        self.previous = state.DB
+        state.DB = self.root / 'test.db'
+
+    def tearDown(self):
+        state.DB = self.previous
+        self.temp.cleanup()
+
+    def asset(self, name='asset.txt', content='fixture'):
+        path = self.root / name
+        path.write_text(content, encoding='utf-8')
+        return path
+
+    def test_reregister_preserves_confirmed_submission(self):
+        path = self.asset()
+        asset_id = state.register('batch', path)
+        state.update(asset_id, 'SUBMITTED', 'fixture receipt')
+        self.assertEqual(state.register('batch', path), asset_id)
+        self.assertEqual(state.get(asset_id)['status'], 'SUBMITTED')
+        self.assertEqual(len(state.all_assets()), 1)
+
+    def test_same_content_under_new_name_is_rejected(self):
+        state.register('batch', self.asset())
+        with self.assertRaises(RuntimeError):
+            state.register('other-batch', self.asset('renamed.txt'))
+
+    def test_unknown_result_remains_unconfirmed(self):
+        asset_id = state.register('batch', self.asset())
+        state.update(asset_id, 'SUBMITTING')
+        state.update(asset_id, 'UNKNOWN', error='fixture: no receipt')
+        self.assertEqual(state.get(asset_id)['status'], 'UNKNOWN')
+        self.assertEqual(state.get(asset_id)['last_error'], 'fixture: no receipt')
+
+    def test_v16_classify_blocks_uncertain_retry(self):
+        # Extract one actual production function without importing browser/config modules.
+        tree = ast.parse((demo.ROOT / 'reference_engine/safety_16.py').read_text(encoding='utf-8'))
+        function = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == 'classify')
+        path = self.asset()
+        asset_id = state.register('batch', path)
+        state.update(asset_id, 'SUBMITTING')
+        env = {'inventory': lambda page, url: set(), 'TODO': 'draft', 'WAITING': 'waiting',
+               'recover_known_upload': lambda *args: None, 'get': state.get, 'update': state.update}
+        exec(compile(ast.Module(body=[function], type_ignores=[]), '<reference-classify>', 'exec'), env)
+        with self.assertRaisesRegex(RuntimeError, '재업로드 안전 중단'):
+            env['classify'](None, self.root, [path], {path.name: asset_id})
+        self.assertEqual(state.get(asset_id)['status'], 'UNKNOWN')
+
+    def test_demo_repeats_without_persistent_db(self):
+        for _ in range(2):
+            result = demo.simulate()
+            self.assertEqual(result['submitted'], 3)
+            self.assertTrue(all(r['status'] == 'SUBMITTED' for r in result['assets']))
+            self.assertEqual(state.DB, self.root / 'test.db')
+        self.assertFalse((demo.ROOT / 'reference_engine/studio.db').exists())
+
+
+if __name__ == '__main__':
+    unittest.main()
