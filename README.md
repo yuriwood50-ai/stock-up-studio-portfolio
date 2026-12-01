@@ -80,11 +80,13 @@ AI를 활용한 구현 프로젝트로 공개해요. 커밋별 작성자 정보�
 ```text
 demo.py                 계정 없는 실행 데모
 demo_output/            합성 데이터와 재구성 화면
+samples/                데모용 축소 샘플 이미지 3장
 reference_engine/       실제 운영 소스에서 분리한 참고용 사본
 docs/                   아키텍처·역할·제출 근거·공개 검수
 tests/                  상태 관리 및 위험 분기 검증
 tools/check_public.py   공개 파일 민감정보 점검
 .github/workflows/      테스트와 공개 파일 점검
+LICENSE                 MIT 라이선스
 ```
 
 ## 공개 범위와 현재 한계
