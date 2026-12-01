@@ -38,4 +38,4 @@ APPROVED는 자동 심사 승인 기능을 의미하지 않아요. 로컬 승인
 
 ## 공개본 경계
 
-실제 엔진 사본은 코드 리뷰용이에요. main·studio_engine·dashboard의 최상단 실행 차단과 계정 어댑터 교체가 공개본 변경 사항이에요. state_manager 공개 사본은 SQLite 연결의 트랜잭션 종료 후 close를 추가했어요. 원본의 연결 컨텍스트는 트랜잭션만 종료하므로 Windows에서 임시 DB 정리가 실패했어요. 이 수정은 공개 사본에만 적용했어요. 운영 설정을 가져오거나 운영 엔진을 import하지 않아요. 데모는 공개 사본의 state_manager만 불러오고 DB 경로를 임시 폴더로 바꿔요.
+실제 엔진 사본은 코드 리뷰용이에요. main·studio_engine·dashboard의 최상단 실행 차단과 계정 어댑터 교체가 공개본 변경 사항이에요. state_manager 공개 사본은 SQLite 연결의 트랜잭션 종료 후 close를 추가했어요. 원본의 연결 컨텍스트는 트랜잭션만 종료하므로 Windows에서 임시 DB 정리가 실패했어요. 또 확정된 제출(SUBMITTED·APPROVED)이 이전·불명확 상태로 되돌아가는 update를 거부하는 보호를 추가했고, 복구용 `force=True`는 허용해요. 이 수정은 공개 사본에만 적용했어요. 운영 설정을 가져오거나 운영 엔진을 import하지 않아요. 데모는 공개 사본의 state_manager만 불러오고 DB 경로를 임시 폴더로 바꿔요.

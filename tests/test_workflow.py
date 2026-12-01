@@ -62,6 +62,7 @@ class WorkflowTests(unittest.TestCase):
         got = {c['case']: c['result'] for c in result['scenarios']}
         self.assertEqual(got['동일 이미지 중복 등록'], 'REJECTED')
         self.assertEqual(got['제출 완료 파일 재등록'], 'SUBMITTED')
+        self.assertEqual(got['제출 완료 → 이전 상태 되돌리기'], 'BLOCKED')
         self.assertEqual(got['결과 불명확(영수증 없음)'], 'UNKNOWN')
         self.assertEqual(result['submitted'], 3)
 
@@ -81,6 +82,30 @@ class WorkflowTests(unittest.TestCase):
             state.register('batch', self.asset('x.txt', 'two'))
         self.assertEqual(len(state.all_assets()), 1)
         self.assertEqual(state.get(a)['status'], 'READY')
+
+    def test_submitted_cannot_move_backward(self):
+        asset_id = state.register('batch', self.asset())
+        state.update(asset_id, 'SUBMITTED', 'receipt')
+        for status in ('READY', 'UPLOADING', 'SUBMITTING', 'UNKNOWN'):
+            with self.assertRaises(RuntimeError):
+                state.update(asset_id, status)
+        row = state.get(asset_id)
+        self.assertEqual((row['status'], row['evidence']), ('SUBMITTED', 'receipt'))
+
+    def test_submitted_allows_forward_and_same_status(self):
+        asset_id = state.register('batch', self.asset())
+        state.update(asset_id, 'SUBMITTED', 'receipt')
+        state.update(asset_id, 'SUBMITTED', 'receipt re-verified')
+        state.update(asset_id, 'APPROVED')
+        self.assertEqual(state.get(asset_id)['status'], 'APPROVED')
+        with self.assertRaises(RuntimeError):
+            state.update(asset_id, 'READY')
+
+    def test_force_allows_explicit_recovery(self):
+        asset_id = state.register('batch', self.asset())
+        state.update(asset_id, 'SUBMITTED', 'receipt')
+        state.update(asset_id, 'UNKNOWN', error='manual recovery', force=True)
+        self.assertEqual(state.get(asset_id)['status'], 'UNKNOWN')
 
     def test_demo_repeats_without_persistent_db(self):
         for _ in range(2):

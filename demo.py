@@ -57,6 +57,14 @@ def safety_scenarios(root, rows):
     asset_id = state.register('DEMO-BATCH', first)
     out.append({'case': '제출 완료 파일 재등록', 'result': state.get(asset_id)['status']})
 
+    # 2b. A confirmed submission cannot be moved back to an earlier state.
+    try:
+        state.update(asset_id, 'READY')
+        guard = 'ALLOWED (unexpected)'
+    except RuntimeError:
+        guard = 'BLOCKED'
+    out.append({'case': '제출 완료 → 이전 상태 되돌리기', 'result': guard})
+
     # 3. A submit with no confirmed receipt becomes UNKNOWN and is not retried.
     lost = root / 'demo_asset_004.txt'
     lost.write_text('synthetic demo asset 4', encoding='utf-8')

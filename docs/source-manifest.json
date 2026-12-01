@@ -23,8 +23,8 @@
     {
       "file": "state_manager.py",
       "upstream_sha256": "66cd545e2fb677433fc9a3d81dd8c801091f356a29ba27bda3ddfaf370ac182e",
-      "public_sha256": "53b1929e85e502266e2323e09741bf2a93e7a333a08863c02f77c6f8dd50cea4",
-      "change": "close SQLite connections after transaction context"
+      "public_sha256": "4438617ee4e3dd5c1c54182f75722696310ac0baee77b7c6ab005eadd6e94442",
+      "change": "close SQLite connections after transaction context; block moving confirmed submissions backward (force=True to override)"
     },
     {
       "file": "upload_engine.py",

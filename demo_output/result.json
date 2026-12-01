@@ -51,6 +51,10 @@
       "result": "SUBMITTED"
     },
     {
+      "case": "제출 완료 → 이전 상태 되돌리기",
+      "result": "BLOCKED"
+    },
+    {
       "case": "결과 불명확(영수증 없음)",
       "result": "UNKNOWN"
     }

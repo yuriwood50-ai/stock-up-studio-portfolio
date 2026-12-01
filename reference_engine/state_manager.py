@@ -82,8 +82,22 @@ def register(batch, path):
     return asset_id
 
 
-def update(asset_id, status, evidence="", error=""):
+# Public demo guard: a confirmed submission must not move back to an earlier
+# or uncertain state. Pass force=True for an explicit, audited recovery.
+CONFIRMED = {"SUBMITTED", "APPROVED"}
+BACKWARD = {"READY", "UPLOADING", "UPLOADED", "AI_CHECKED", "SUBMITTING", "UNKNOWN"}
+
+
+def update(asset_id, status, evidence="", error="", force=False):
     with connect() as db:
+        if not force and status in BACKWARD:
+            row = db.execute(
+                "SELECT status FROM assets WHERE asset_id=?", (asset_id,)
+            ).fetchone()
+            if row and row["status"] in CONFIRMED:
+                raise RuntimeError(
+                    "확정된 제출 상태는 되돌릴 수 없음: %s -> %s" % (row["status"], status)
+                )
         db.execute("""
             UPDATE assets
             SET status=?, evidence=?,
