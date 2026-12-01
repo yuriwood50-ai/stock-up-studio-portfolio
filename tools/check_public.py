@@ -32,7 +32,7 @@ def scan(root=ROOT):
         if not path.is_file():
             continue
         count += 1
-        if path.name in FORBIDDEN_FILES or path.suffix.lower() not in ALLOWED and path.name != '.gitignore':
+        if path.name in FORBIDDEN_FILES or path.suffix.lower() not in ALLOWED and path.name not in {'.gitignore', 'LICENSE'}:
             issues.append((str(rel), 'file not allowed'))
             continue
         if path.suffix == '.png':

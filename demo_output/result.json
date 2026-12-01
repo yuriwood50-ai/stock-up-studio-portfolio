@@ -40,5 +40,19 @@
         "SUBMITTED"
       ]
     }
+  ],
+  "scenarios": [
+    {
+      "case": "동일 이미지 중복 등록",
+      "result": "REJECTED"
+    },
+    {
+      "case": "제출 완료 파일 재등록",
+      "result": "SUBMITTED"
+    },
+    {
+      "case": "결과 불명확(영수증 없음)",
+      "result": "UNKNOWN"
+    }
   ]
 }

@@ -30,13 +30,44 @@ def simulate():
                     history.append(status)
                 rows.append({'asset': f'ASSET-{index:03}', 'status': state.get(asset_id)['status'], 'history': history})
             return {'mode': 'OFFLINE SIMULATION', 'version': '1.6 reference',
-                    'submitted': len(rows), 'approval': 'PENDING (simulated)', 'assets': rows}
+                    'submitted': len(rows), 'approval': 'PENDING (simulated)', 'assets': rows,
+                    'scenarios': safety_scenarios(root, rows)}
         finally:
             state.DB = previous
 
 
+def safety_scenarios(root, rows):
+    """Failure and recovery cases: what the state record refuses to repeat."""
+    out = []
+    first = root / 'demo_asset_001.txt'
+
+    # 1. Same content under another name/batch must be rejected.
+    copy = root / 'renamed_copy.txt'
+    copy.write_bytes(first.read_bytes())
+    try:
+        state.register('OTHER-BATCH', copy)
+        outcome = 'ACCEPTED (unexpected)'
+    except RuntimeError:
+        outcome = 'REJECTED'
+    out.append({'case': '동일 이미지 중복 등록', 'result': outcome})
+
+    # 2. Re-registering a confirmed file keeps SUBMITTED.
+    asset_id = state.register('DEMO-BATCH', first)
+    out.append({'case': '제출 완료 파일 재등록', 'result': state.get(asset_id)['status']})
+
+    # 3. A submit with no confirmed receipt becomes UNKNOWN and is not retried.
+    lost = root / 'demo_asset_004.txt'
+    lost.write_text('synthetic demo asset 4', encoding='utf-8')
+    lost_id = state.register('DEMO-BATCH', lost)
+    state.update(lost_id, 'SUBMITTING', 'SIMULATED: request sent')
+    state.update(lost_id, 'UNKNOWN', 'SIMULATED', 'no receipt found')
+    out.append({'case': '결과 불명확(영수증 없음)', 'result': state.get(lost_id)['status']})
+    return out
+
+
 def render(result):
     cards = ''.join(f'<tr><td>{r["asset"]}</td><td><span class="pill">{r["status"]}</span></td><td>심사 대기 · 데모</td></tr>' for r in result['assets'])
+    safety = ''.join(f'<tr><td>{html.escape(c["case"])}</td><td><span class="pill">{html.escape(c["result"])}</span></td></tr>' for c in result['scenarios'])
     return '''<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
 <title>stock-up! studio · 공개용 데모</title><style>
@@ -46,6 +77,7 @@ def render(result):
 <h1>콘텐츠 등록 워크플로</h1><p class="muted">이미지와 메타데이터를 확인하고, 파일별 상태와 제출 결과를 추적해요.</p>
 <div class="grid"><div class="card"><div class="muted">데모 처리 완료</div><div class="value">3 / 3</div></div><div class="card"><div class="muted">연결 모드</div><div class="value" style="font-size:28px">OFFLINE</div></div><div class="card"><div class="muted">계정 · 저장 경로</div><p><span class="privacy">비공개</span></p><span class="muted">실제 값은 포함하지 않아요</span></div></div>
 <section><h2>파일별 처리 상태 · 합성 데이터</h2><table><thead><tr><th>익명 자산</th><th>상태</th><th>심사</th></tr></thead><tbody>''' + cards + '''</tbody></table></section>
+<section><h2>안전 시나리오 · 합성 데이터</h2><table><thead><tr><th>상황</th><th>기록된 결과</th></tr></thead><tbody>''' + safety + '''</tbody></table><p class="muted">UNKNOWN 파일은 자동으로 다시 제출하지 않고 확인 대상으로 남겨요.</p></section>
 <section><h2>상태 흐름</h2><div class="flow">READY → UPLOADING → UPLOADED → AI_CHECKED → SUBMITTING → SUBMITTED</div><p class="muted">운영 엔진은 결과가 불명확하면 UNKNOWN으로 전환하고 자동 재등록을 중단해요.</p></section>
 <p class="footer">데모 상태는 실제 SQLite 상태 관리 모듈로 계산해요. 이미지 검수·브라우저 업로드·AI 체크·플랫폼 제출은 모의 처리해요.<br>실제 운영 3/3 제출 기록은 docs/evidence.json에 별도로 기록해요. 제출 성공은 심사 승인을 뜻하지 않아요.</p></main></html>'''
 

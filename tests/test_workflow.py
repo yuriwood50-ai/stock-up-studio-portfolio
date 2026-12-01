@@ -57,6 +57,31 @@ class WorkflowTests(unittest.TestCase):
             env['classify'](None, self.root, [path], {path.name: asset_id})
         self.assertEqual(state.get(asset_id)['status'], 'UNKNOWN')
 
+    def test_demo_safety_scenarios(self):
+        result = demo.simulate()
+        got = {c['case']: c['result'] for c in result['scenarios']}
+        self.assertEqual(got['동일 이미지 중복 등록'], 'REJECTED')
+        self.assertEqual(got['제출 완료 파일 재등록'], 'SUBMITTED')
+        self.assertEqual(got['결과 불명확(영수증 없음)'], 'UNKNOWN')
+        self.assertEqual(result['submitted'], 3)
+
+    def test_rejected_duplicate_leaves_original_untouched(self):
+        original = self.asset('a.txt')
+        asset_id = state.register('batch', original)
+        state.update(asset_id, 'SUBMITTED', 'receipt')
+        with self.assertRaises(RuntimeError):
+            state.register('other', self.asset('b.txt'))
+        row = state.get(asset_id)
+        self.assertEqual((row['batch'], row['filename'], row['status']), ('batch', 'a.txt', 'SUBMITTED'))
+        self.assertEqual(len(state.all_assets()), 1)
+
+    def test_same_batch_different_content_same_name_is_not_merged(self):
+        a = state.register('batch', self.asset('x.txt', 'one'))
+        with self.assertRaises(Exception):
+            state.register('batch', self.asset('x.txt', 'two'))
+        self.assertEqual(len(state.all_assets()), 1)
+        self.assertEqual(state.get(a)['status'], 'READY')
+
     def test_demo_repeats_without_persistent_db(self):
         for _ in range(2):
             result = demo.simulate()
