@@ -36,7 +36,7 @@ def scan(root=ROOT):
             issues.append((str(rel), 'file not allowed'))
             continue
         if path.suffix == '.png':
-            if rel.parts[:2] != ('docs', 'images'):
+            if rel.parts[:2] != ('docs', 'images') and rel.parts[0] != 'samples':
                 issues.append((str(rel), 'unexpected image'))
             continue
         text = path.read_text(encoding='utf-8-sig')

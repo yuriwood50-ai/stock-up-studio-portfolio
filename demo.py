@@ -3,7 +3,9 @@
 No credentials, network, browser session, or production database is used.
 """
 import argparse
+import base64
 import html
+import shutil
 import json
 import tempfile
 from pathlib import Path
@@ -21,8 +23,8 @@ def simulate():
         try:
             rows = []
             for index in range(1, 4):
-                path = root / f'demo_asset_{index:03}.txt'
-                path.write_text(f'synthetic demo asset {index}', encoding='utf-8')
+                path = root / f'demo_asset_{index:03}.png'
+                shutil.copyfile(ROOT / 'samples' / f'sample_{index:03}.png', path)
                 asset_id = state.register('DEMO-BATCH', path)
                 history = ['READY']
                 for status in ('UPLOADING', 'UPLOADED', 'AI_CHECKED', 'SUBMITTING', 'SUBMITTED'):
@@ -39,10 +41,10 @@ def simulate():
 def safety_scenarios(root, rows):
     """Failure and recovery cases: what the state record refuses to repeat."""
     out = []
-    first = root / 'demo_asset_001.txt'
+    first = root / 'demo_asset_001.png'
 
     # 1. Same content under another name/batch must be rejected.
-    copy = root / 'renamed_copy.txt'
+    copy = root / 'renamed_copy.png'
     copy.write_bytes(first.read_bytes())
     try:
         state.register('OTHER-BATCH', copy)
@@ -66,12 +68,15 @@ def safety_scenarios(root, rows):
 
 
 def render(result):
-    cards = ''.join(f'<tr><td>{r["asset"]}</td><td><span class="pill">{r["status"]}</span></td><td>심사 대기 · 데모</td></tr>' for r in result['assets'])
+    def thumb(n):
+        data = base64.b64encode((ROOT / 'samples' / f'sample_{n:03}.png').read_bytes()).decode()
+        return f'<img class="thumb" alt="" src="data:image/png;base64,{data}">'
+    cards = ''.join(f'<tr><td>{thumb(i)}{r["asset"]}</td><td><span class="pill">{r["status"]}</span></td><td>심사 대기 · 데모</td></tr>' for i, r in enumerate(result['assets'], 1))
     safety = ''.join(f'<tr><td>{html.escape(c["case"])}</td><td><span class="pill">{html.escape(c["result"])}</span></td></tr>' for c in result['scenarios'])
     return '''<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'">
 <title>stock-up! studio · 공개용 데모</title><style>
-*{box-sizing:border-box}body{margin:0;background:#f4f3ef;color:#25342e;font-family:'Malgun Gothic',sans-serif}main{max-width:1100px;margin:48px auto;padding:0 28px}header{display:flex;justify-content:space-between;gap:24px;align-items:center}.brand{font-size:32px;font-weight:800;letter-spacing:-1.5px}.label{font-size:13px;color:#52685a}.banner{background:#e5ebd9;padding:18px 24px;border-radius:12px;margin:28px 0;line-height:1.7}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}.card,section{background:white;border:1px solid #e0e4dc;border-radius:16px;padding:24px}.value{font-size:42px;font-weight:800;margin-top:12px}.muted{color:#66716b;font-size:14px}h1{font-size:28px;margin:36px 0 10px}h2{font-size:18px;margin:0 0 18px}section{margin-top:24px}table{width:100%;border-collapse:collapse;text-align:left}td,th{padding:18px 8px;border-bottom:1px solid #edf0eb}.pill{background:#e8f1e5;padding:6px 12px;border-radius:20px;font-size:12px;color:#386044}.flow{line-height:2.2;font-size:14px}.privacy{background:#293d32;color:white;padding:3px 10px;border-radius:4px;letter-spacing:2px}.footer{font-size:12px;line-height:1.8;color:#66716b;margin-top:24px}@media(max-width:650px){.grid{grid-template-columns:1fr}header{display:block}table{font-size:12px}.value{font-size:30px}}
+*{box-sizing:border-box}body{margin:0;background:#f4f3ef;color:#25342e;font-family:'Malgun Gothic',sans-serif}main{max-width:1100px;margin:48px auto;padding:0 28px}header{display:flex;justify-content:space-between;gap:24px;align-items:center}.brand{font-size:32px;font-weight:800;letter-spacing:-1.5px}.label{font-size:13px;color:#52685a}.banner{background:#e5ebd9;padding:18px 24px;border-radius:12px;margin:28px 0;line-height:1.7}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}.card,section{background:white;border:1px solid #e0e4dc;border-radius:16px;padding:24px}.value{font-size:42px;font-weight:800;margin-top:12px}.muted{color:#66716b;font-size:14px}h1{font-size:28px;margin:36px 0 10px}h2{font-size:18px;margin:0 0 18px}section{margin-top:24px}table{width:100%;border-collapse:collapse;text-align:left}td,th{padding:18px 8px;border-bottom:1px solid #edf0eb}.thumb{width:44px;height:44px;object-fit:cover;border-radius:8px;vertical-align:middle;margin-right:12px}.pill{background:#e8f1e5;padding:6px 12px;border-radius:20px;font-size:12px;color:#386044}.flow{line-height:2.2;font-size:14px}.privacy{background:#293d32;color:white;padding:3px 10px;border-radius:4px;letter-spacing:2px}.footer{font-size:12px;line-height:1.8;color:#66716b;margin-top:24px}@media(max-width:650px){.grid{grid-template-columns:1fr}header{display:block}table{font-size:12px}.value{font-size:30px}}
 </style><main><header><div class="brand">stock-up! studio<span class="label"> / PORTFOLIO</span></div><div class="label">v1.6 기반 · 오프라인 재구성 화면</div></header>
 <div class="banner"><strong>창작에 집중하고, 등록은 자동으로.</strong><br>이 화면은 합성 데이터로 실행한 공개용 데모예요. 실제 플랫폼에 제출하지 않아요.</div>
 <h1>콘텐츠 등록 워크플로</h1><p class="muted">이미지와 메타데이터를 확인하고, 파일별 상태와 제출 결과를 추적해요.</p>
