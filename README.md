@@ -95,4 +95,4 @@ tools/check_public.py   공개 파일 민감정보 점검
 
 [소스 비교 목록](docs/source-manifest.json) · [보안 및 공개 검수](docs/SECURITY.md) · [로컬 검증 결과](docs/VALIDATION.md)
 
-GitHub 게시 전 저장소 이름·소유자·최종 공개 범위를 확인해요. 이 패키지는 게시 준비용이며, 공개 저장소 생성과 업로드는 별도 단계예요. 라이선스는 [MIT](LICENSE)예요.
+라이선스는 [MIT](LICENSE)예요. `samples/`의 이미지 3장은 직접 만든 작품을 축소·메타데이터 제거한 샘플이며, 플랫폼에 제출한 원본 파일과는 해상도와 파일이 달라요.
